@@ -140,7 +140,12 @@ ORDER = [
 
 SKIP_DATES = {
     date(2026, 10, 9),   # 國慶連假
-    date(2026, 12, 25),   # 連假
+    date(2026, 12, 25),  # 聖誕節
+    date(2027, 1, 1),    # 開國紀念日
+    date(2027, 2, 5),    # 除夕
+    date(2027, 4, 30),   # 勞動節補假
+    date(2027, 12, 24),  # 行憲紀念日補假
+    date(2027, 12, 31),  # 2028 年開國紀念日補假
 }
 
 
@@ -1688,7 +1693,12 @@ def export_word():
 
 
             # 填寫單位
+            # B 組的獨立單位與上層單位使用相同的標題格式。
             p = doc.add_paragraph()
+            if group_code == "B" and not children:
+                set_run_font(p.add_run(display), 13, True, PARENT_BLUE)
+            else:
+                set_run_font(p.add_run(f"【{display}】"), 12, True, UNIT_GREEN)
 
             r = p.add_run(
                 f"【{display}】"
