@@ -140,6 +140,7 @@ ORDER = [
 
 SKIP_DATES = {
     date(2026, 10, 9),   # 國慶連假
+    date(2026, 12, 25),   # 連假
 }
 
 
@@ -1265,11 +1266,11 @@ def add_group_roster(
     group_code
 ):
 
-    for parent, children in (
-        GROUPS[group_code].items()
-    ):
+    p = doc.add_paragraph()
 
-        p = doc.add_paragraph()
+    for index, (parent, children) in enumerate(GROUPS[group_code].items()):
+        if index:
+            set_run_font(p.add_run("、"), 12, False, PRAYER_BLACK)
 
         # 上層單位：藍色
         r = p.add_run(
