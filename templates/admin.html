@@ -240,7 +240,11 @@
       —
     </span>
 
-    <span></span>
+    <span>
+      <a href="{{ url_for('new_submission', week=week_date, group=group_code, parent=row.parent, unit=row.unit) }}">
+        新增代禱事項
+      </a>
+    </span>
 
     {% endif %}
 

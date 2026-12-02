@@ -962,6 +962,66 @@ def save_weekly_settings():
 # 後台修改代禱事項
 # =========================================================
 
+@app.route("/admin/new", methods=["GET", "POST"])
+def new_submission():
+    week = request.args.get("week", "")
+    group = request.args.get("group", "")
+    parent = request.args.get("parent", "")
+    unit = request.args.get("unit", "")
+    try:
+        week = date.fromisoformat(week).isoformat()
+    except ValueError:
+        return "Invalid week", 400
+    if group not in ("A", "B", "C", "D") or (parent, unit) not in expected_units(group):
+        return "Invalid unit", 400
+
+    con = db()
+    try:
+        existing = con.execute(
+            """
+            SELECT id FROM submissions
+            WHERE week_date=? AND group_code=? AND parent_unit=? AND unit_name=?
+            ORDER BY created_at DESC
+            """,
+            (week, group, parent, unit)
+        ).fetchone()
+        if existing:
+            if request.method == "POST":
+                flash("此單位已有紀錄，請在編輯頁面確認並儲存內容。")
+            return redirect(url_for("edit_submission", sid=existing["id"]))
+
+        sub = dict(week_date=week, group_code=group, parent_unit=parent,
+                   unit_name=unit, status="approved")
+        items = [{"content": ""}]
+        if request.method == "POST":
+            items = [{"content": text.strip()}
+                     for text in request.form.getlist("prayer_item") if text.strip()]
+            if items:
+                cur = con.execute(
+                    """
+                    INSERT INTO submissions
+                    (week_date,group_code,parent_unit,unit_name,
+                     contact_name,contact_email,status,created_at)
+                    VALUES(?,?,?,?,?,?,?,?)
+                    """,
+                    (week, group, parent, unit, "", "",
+                     request.form.get("status", "approved"),
+                     datetime.now().isoformat(timespec="microseconds"))
+                )
+                for order, item in enumerate(items, 1):
+                    con.execute(
+                        "INSERT INTO prayer_items(submission_id,sort_order,content) VALUES(?,?,?)",
+                        (cur.lastrowid, order, item["content"])
+                    )
+                con.commit()
+                return redirect(url_for("admin", week=week, group=group))
+            flash("請至少填寫一項代禱事項。")
+            items = [{"content": ""}]
+        return render_template("edit.html", sub=sub, items=items, is_new=True)
+    finally:
+        con.close()
+
+
 @app.route(
     "/admin/edit/<int:sid>",
     methods=["GET", "POST"]
