@@ -1692,24 +1692,12 @@ def export_word():
                 display = unit
 
 
-            # 填寫單位
             # B 組的獨立單位與上層單位使用相同的標題格式。
             p = doc.add_paragraph()
             if group_code == "B" and not children:
                 set_run_font(p.add_run(display), 13, True, PARENT_BLUE)
             else:
                 set_run_font(p.add_run(f"【{display}】"), 12, True, UNIT_GREEN)
-
-            r = p.add_run(
-                f"【{display}】"
-            )
-
-            set_run_font(
-                r,
-                12,
-                True,
-                UNIT_GREEN
-            )
 
 
             # 代禱事項
